@@ -54,7 +54,7 @@ mkdir -p "$SCRIPT_DIR"
 cp "$TMP_DIR/ttl-override" "$SCRIPT_PATH"
 chmod 755 "$SCRIPT_PATH"
 
-if ! mkdir -p "$SERVICE_DIR" 2>/dev/null || [ ! -w "$SERVICE_DIR" ]; then
+if ! (mkdir -p "$SERVICE_DIR" 2>/dev/null && touch "$SERVICE_DIR/.write_test_$$" 2>/dev/null && rm -f "$SERVICE_DIR/.write_test_$$"); then
     echo "==> $SERVICE_DIR read-only, mencoba remount rootfs sebagai rw..."
     mount -o remount,rw / 2>/dev/null || {
         echo "[ERROR] $SERVICE_DIR tidak bisa ditulisi. Jalankan: mount -o remount,rw /"

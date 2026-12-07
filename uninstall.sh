@@ -25,7 +25,7 @@ if [ -x "$SCRIPT_PATH" ]; then
 fi
 
 if [ -f "$SERVICE_PATH" ]; then
-    if [ ! -w "$SERVICE_DIR" ]; then
+    if ! (touch "$SERVICE_DIR/.write_test_$$" 2>/dev/null && rm -f "$SERVICE_DIR/.write_test_$$"); then
         echo "==> $SERVICE_DIR read-only, mencoba remount rootfs sebagai rw..."
         mount -o remount,rw / 2>/dev/null || {
             echo "[ERROR] $SERVICE_DIR tidak bisa ditulisi. Jalankan: mount -o remount,rw /"
