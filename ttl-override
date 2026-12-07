@@ -1,0 +1,30 @@
+#!/bin/sh
+
+TTL_VAL=64
+IFACE="rmnet+"
+
+case "$1" in
+    start)
+        # Hapus aturan lama jika ada agar tidak duplikat
+        iptables -t mangle -D POSTROUTING -o "$IFACE" -j TTL --ttl-set "$TTL_VAL" 2>/dev/null
+        ip6tables -t mangle -D POSTROUTING -o "$IFACE" -j HL --hl-set "$TTL_VAL" 2>/dev/null
+
+        # Sisipkan aturan baru di posisi paling atas (baris 1)
+        iptables -t mangle -I POSTROUTING 1 -o "$IFACE" -j TTL --ttl-set "$TTL_VAL"
+        ip6tables -t mangle -I POSTROUTING 1 -o "$IFACE" -j HL --hl-set "$TTL_VAL" 2>/dev/null
+        ;;
+    stop)
+        iptables -t mangle -D POSTROUTING -o "$IFACE" -j TTL --ttl-set "$TTL_VAL" 2>/dev/null
+        ip6tables -t mangle -D POSTROUTING -o "$IFACE" -j HL --hl-set "$TTL_VAL" 2>/dev/null
+        ;;
+    restart)
+        $0 stop
+        $0 start
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|restart}"
+        exit 1
+        ;;
+esac
+
+exit 0
